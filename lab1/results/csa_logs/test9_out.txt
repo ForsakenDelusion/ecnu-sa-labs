@@ -1,0 +1,3 @@
+-v
+--analyze
+c_programs/test9.c

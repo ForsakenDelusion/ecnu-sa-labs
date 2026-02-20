@@ -38,20 +38,20 @@ FP, FN, TP, TN according to Ground Truth.
 ============================================================
 | Program   | Ground Truth  |     AFL      |      CSA      |   
 |===========================================================
-| test0.c   |               |              |               |       
-| test1.c   |               |              |               |         
-| test2.c   |               |              |               |       
-| test3.c   |               |              |               |       
-| test4.c   |               |              |               |         
-| test5.c   |               |              |               |          
-| test6.c   |               |              |               |           
-| test7.c   |               |              |               |           
-| test8.c   |               |              |               |          
-| test9.c   |               |              |               |            
+| test0.c   |      right        |       accept       |        accept       |       
+| test1.c   |        wrong      |      reject        |       accept        |         
+| test2.c   |       wrong        |        reject      |        reject       |       
+| test3.c   |       right        |       accept       |        accept       |       
+| test4.c   |        right       |       accept       |       accept        |         
+| test5.c   |       wrong        |       accept       |        reject       |          
+| test6.c   |      wrong         |      reject        |      accept         |           
+| test7.c   |       wrong        |      reject        |       accept        |           
+| test8.c   |       right        |       accept       |      accept         |          
+| test9.c   |       right        |       reject       |       accept        |            
 |===========================================================
-| Precision |               |              |               |  
-| Recall    |               |              |               |
-| F1 score  |               |              |               |
+| Precision |               |      4/5        |       1        |  
+| Recall    |               |      	4/5        |       2/5        |
+| F1 score  |               |       4/5       |       4/7        |
 ============================================================
 
 Part B: Answer the below questions. Provide short
@@ -59,11 +59,15 @@ explanations to justify your answers.
 
 Question 1: From the given programs, can AFL be a sound analysis? Can it be complete?
 
-
+不可靠也不完备
 
 Question 2: From the given programs, can CSA be a sound analysis? Can it be complete?
 
+不可靠也不完备
 
 
 Question 3: What are the pros and cons of using the CSA to find divide-by-zero errors?  Comment
 on both the accuracy and cost of the analyzer under these two domains.
+
+优点：快
+缺点：可能查不出bug，或者误报
