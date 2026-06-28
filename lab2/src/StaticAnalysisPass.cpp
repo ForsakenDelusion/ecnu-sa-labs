@@ -12,6 +12,7 @@
 #include "llvm/Passes/PassBuilder.h"
 #include "llvm/Passes/PassPlugin.h"
 #include "llvm/Support/raw_ostream.h"
+#include <llvm-19/llvm/IR/InstrTypes.h>
 
 using namespace llvm;
 
@@ -43,13 +44,24 @@ bool Instrument::runOnFunction(Function &F) {
      * print information about its location and operands as specified in Lab
      * document.
      */
+    if (Inst.isBinaryOp()) {
+      Instruction::BinaryOps Opcode = static_cast<Instruction::BinaryOps>(Inst.getOpcode());
+      // 这里的Opcode是个句柄吗？
+      char OpSymbol = getBinOpSymbol(Opcode);
+      std::string OpName = getBinOpName(OpSymbol);
+
+      outs() << OpName << " on Line " << Line << ", Column " << Col
+             << " with first operand " << variable(Inst.getOperand(0))
+             << " and second operand " << variable(Inst.getOperand(1)) << "\n";
+    }
   }
   return false;
 }
 
 char Instrument::ID = 1;
 
-struct StaticAnalysisNPMWrapper : public PassInfoMixin<StaticAnalysisNPMWrapper> {
+struct StaticAnalysisNPMWrapper
+    : public PassInfoMixin<StaticAnalysisNPMWrapper> {
   PreservedAnalyses run(Function &F, FunctionAnalysisManager &) {
     Instrument P;
     bool Modified = P.runOnFunction(F);
@@ -58,26 +70,22 @@ struct StaticAnalysisNPMWrapper : public PassInfoMixin<StaticAnalysisNPMWrapper>
 };
 
 extern "C" LLVM_ATTRIBUTE_WEAK PassPluginLibraryInfo llvmGetPassPluginInfo() {
-  return {
-      LLVM_PLUGIN_API_VERSION,
-      PASS_NAME,
-      "0.1",
-      [](PassBuilder &PB) {
-        PB.registerPipelineParsingCallback(
-            [](StringRef Name, FunctionPassManager &FPM,
-               ArrayRef<PassBuilder::PipelineElement>) {
-              if (Name == "static-analysis" || Name == PASS_NAME) {
-                FPM.addPass(StaticAnalysisNPMWrapper());
-                return true;
-              }
-              return false;
-            });
-        PB.registerPipelineStartEPCallback(
-            [](ModulePassManager &MPM, OptimizationLevel) {
-              MPM.addPass(
-                  createModuleToFunctionPassAdaptor(StaticAnalysisNPMWrapper()));
-            });
-      }};
+  return {LLVM_PLUGIN_API_VERSION, PASS_NAME, "0.1", [](PassBuilder &PB) {
+            PB.registerPipelineParsingCallback(
+                [](StringRef Name, FunctionPassManager &FPM,
+                   ArrayRef<PassBuilder::PipelineElement>) {
+                  if (Name == "static-analysis" || Name == PASS_NAME) {
+                    FPM.addPass(StaticAnalysisNPMWrapper());
+                    return true;
+                  }
+                  return false;
+                });
+            PB.registerPipelineStartEPCallback(
+                [](ModulePassManager &MPM, OptimizationLevel) {
+                  MPM.addPass(createModuleToFunctionPassAdaptor(
+                      StaticAnalysisNPMWrapper()));
+                });
+          }};
 }
 
 } // namespace instrument

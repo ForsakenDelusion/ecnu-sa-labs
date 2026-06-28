@@ -16,6 +16,7 @@
 #include "llvm/Passes/PassPlugin.h"
 #include "llvm/Support/raw_ostream.h"
 
+#include <llvm-19/llvm/IR/Instruction.h>
 #include <vector>
 
 using namespace llvm;
@@ -76,6 +77,9 @@ bool Instrument::runOnFunction(Function &F) {
      * TODO: Add code to check if instruction is a BinaryOperator and if so,
      * instrument instruction as specified in Lab document.
      */
+    if (auto *BOP = dyn_cast<BinaryOperator>(&Inst)) {
+      instrumentBinOpOperands(M, BOP, Line, Col);
+    }
   }
 
   return true;
@@ -122,6 +126,21 @@ void instrumentBinOpOperands(Module *M, BinaryOperator *BinOp, int Line,
    * its location, operation type and the runtime values of its
    * operands.
    */
+
+  Instruction::BinaryOps Opcode = BinOp->getOpcode();
+  char OpSymbol = getBinOpSymbol(Opcode);
+
+  auto *OpCharVal = ConstantInt::get(CharType, OpSymbol);
+  auto *LineVal = ConstantInt::get(Int32Type, Line);
+  auto *ColVal = ConstantInt::get(Int32Type, Col);
+  Value *Op1Val = BinOp->getOperand(0);
+  Value *Op2Val = BinOp->getOperand(1);
+
+  std::vector<Value *> Args = {OpCharVal, LineVal, ColVal, Op1Val, Op2Val};
+
+  auto *BinOPFunction = M->getFunction(BINOP_OPERANDS_FUNCTION_NAME);
+  CallInst::Create(BinOPFunction, Args, "", BinOp);
+   
 }
 
 char Instrument::ID = 1;
